@@ -22,10 +22,15 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.URL;
+import java.net.URLConnection;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public final class BankPlus extends JavaPlugin {
 
-    public static final String actualVersion = "6.3";
+    public static final String actualVersion = "7.0-Beta";
+    private static final String GITHUB_REPO = "youpl/Bank-Plus";
 
     private static int serverVersionInt;
     private static String serverVersion;
@@ -63,7 +68,9 @@ public final class BankPlus extends JavaPlugin {
         }
         if (!setupEconomy()) {
             if (tries < 4) {
-                BPLogger.warn("BankPlus didn't find any economy plugin on this server! The plugin will re-search in 2 seconds! (" + tries + " try)");
+                BPLogger.warn(
+                        "BankPlus didn't find any economy plugin on this server! The plugin will re-search in 2 seconds! ("
+                                + tries + " try)");
                 Bukkit.getScheduler().runTaskLater(this, this::onEnable, 40);
                 tries++;
                 return;
@@ -103,7 +110,8 @@ public final class BankPlus extends JavaPlugin {
         }
 
         RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
-        if (rsp != null) perms = rsp.getProvider();
+        if (rsp != null)
+            perms = rsp.getProvider();
 
         bpData.setupPlugin();
 
@@ -118,13 +126,14 @@ public final class BankPlus extends JavaPlugin {
             BPLogger.info("Hooked into Essentials!");
             isEssentialsXHooked = true;
         }
-        if(plManager.getPlugin("CMI") != null) {
+        if (plManager.getPlugin("CMI") != null) {
             BPLogger.info("Hooked into CMI!");
             isCmiHooked = true;
         }
 
         if (ConfigValues.isUpdateCheckerEnabled())
-            Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> isUpdated = isPluginUpdated(), 0, (8 * 1200) * 60 /*8 hours*/);
+            Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> isUpdated = isPluginUpdated(), 0,
+                    (8 * 1200) * 60 /* 8 hours */);
     }
 
     @Override
@@ -201,9 +210,11 @@ public final class BankPlus extends JavaPlugin {
     }
 
     private boolean setupEconomy() {
-        if (getServer().getPluginManager().getPlugin("Vault") == null) return false;
+        if (getServer().getPluginManager().getPlugin("Vault") == null)
+            return false;
         RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
-        if (rsp == null) return false;
+        if (rsp == null)
+            return false;
         vaultEconomy = rsp.getProvider();
         return true;
     }
@@ -213,23 +224,31 @@ public final class BankPlus extends JavaPlugin {
         String newVersion = version;
         boolean updated = true;
         try {
-            newVersion = new BufferedReader(new InputStreamReader(
-                    new URL("https://api.spigotmc.org/legacy/update.php?resource=93130").openConnection().getInputStream()
-            )).readLine();
+            URLConnection connection = new URL("https://api.github.com/repos/" + GITHUB_REPO + "/releases?per_page=1")
+                    .openConnection();
+            connection.setRequestProperty("User-Agent", "BankPlus-UpdateChecker");
+            String response = new BufferedReader(new InputStreamReader(connection.getInputStream()))
+                    .lines().collect(Collectors.joining("\n"));
+
+            Matcher matcher = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?([^\"]+)\"").matcher(response);
+            if (matcher.find()) newVersion = matcher.group(1);
 
             updated = actualVersion.equals(newVersion);
         } catch (Exception e) {
             BPLogger.error(e, "Could not check for updates!");
         }
 
-        if (version.toLowerCase().contains("-alpha") && !ConfigValues.isSilentInfoMessages())
-            BPLogger.info("You are using an alpha version of the plugin, please report any bug or problem found in my discord!");
+        if ((version.toLowerCase().contains("-alpha") || version.toLowerCase().contains("-beta")) && !ConfigValues.isSilentInfoMessages())
+            BPLogger.info(
+                    "You are using a beta version of the plugin, please report any bug or problem found on GitHub!");
 
         if (!ConfigValues.isSilentInfoMessages()) {
-            if (updated) BPLogger.info("The plugin is updated!");
+            if (updated)
+                BPLogger.info("The plugin is updated!");
             else {
                 BPLogger.info("New version of the plugin available! (v" + newVersion + ").");
-                BPLogger.info("Please download the latest version here: https://www.spigotmc.org/resources/%E2%9C%A8-bankplus-%E2%9C%A8.93130/.");
+                BPLogger.info(
+                        "Please download the latest version here: https://github.com/" + GITHUB_REPO + "/releases/latest.");
             }
         }
         return updated;

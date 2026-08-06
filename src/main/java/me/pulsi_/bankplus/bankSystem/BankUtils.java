@@ -637,7 +637,7 @@ public class BankUtils {
         meta.setLore(lore);
 
         if (itemSection.getBoolean(GLOWING_FIELD)) {
-            meta.addEnchant(Enchantment.DURABILITY, 1, true);
+            meta.addEnchant(Enchantment.UNBREAKING, 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
 

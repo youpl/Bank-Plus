@@ -9,7 +9,7 @@ softdepend:
   - Essentials
   - EconomyPlus
   - CMI
-authors: [ Pulsi_ ]
+authors: [ Pulsi_ x Youpah]
 load: POSTWORLD
 description: The best bank plugin on Spigot!
 commands:

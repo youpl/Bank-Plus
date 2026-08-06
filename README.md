@@ -4,8 +4,7 @@ After years of modelling, improving and adding suggestions, this is what bankplu
 
 [![image](https://github.com/user-attachments/assets/58e41212-d98e-41bd-9bdf-081d5549330d)](https://discord.gg/tanHjMv7hY)
 
-Support will be only given on discord.
-Do not use the review section to report bugs, ask questions or leave suggestions.
+This Plugin Is not my i just  update it, all credit go to Pulsi_
 
 # **Plugin requirements**
 1. Vault (Economy Hook)

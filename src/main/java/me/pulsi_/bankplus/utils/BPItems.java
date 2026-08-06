@@ -66,7 +66,7 @@ public class BPItems {
         meta.setDisplayName(BPChat.color("&f"));
 
         if (bankGui.isFillerGlowing()) {
-            meta.addEnchant(Enchantment.DURABILITY, 1, true);
+            meta.addEnchant(Enchantment.UNBREAKING, 1, true);
             item.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
         item.setItemMeta(meta);
