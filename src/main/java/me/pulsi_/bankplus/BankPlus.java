@@ -29,8 +29,9 @@ import java.util.stream.Collectors;
 
 public final class BankPlus extends JavaPlugin {
 
-    public static final String actualVersion = "7.0-Beta";
+    public static final String actualVersion = "7.1-Beta";
     private static final String GITHUB_REPO = "youpl/Bank-Plus";
+    private static final String GITHUB_RELEASES_URL = "https://github.com/" + GITHUB_REPO + "/releases";
 
     private static int serverVersionInt;
     private static String serverVersion;
@@ -153,6 +154,10 @@ public final class BankPlus extends JavaPlugin {
         return serverVersionInt;
     }
 
+    public static String getGitHubReleasesUrl() {
+        return GITHUB_RELEASES_URL;
+    }
+
     public BankRegistry getBankRegistry() {
         return bankRegistry;
     }
@@ -233,7 +238,7 @@ public final class BankPlus extends JavaPlugin {
             Matcher matcher = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?([^\"]+)\"").matcher(response);
             if (matcher.find()) newVersion = matcher.group(1);
 
-            updated = actualVersion.equals(newVersion);
+            updated = isCurrentVersionAtLeast(version, newVersion);
         } catch (Exception e) {
             BPLogger.error(e, "Could not check for updates!");
         }
@@ -247,10 +252,45 @@ public final class BankPlus extends JavaPlugin {
                 BPLogger.info("The plugin is updated!");
             else {
                 BPLogger.info("New version of the plugin available! (v" + newVersion + ").");
-                BPLogger.info(
-                        "Please download the latest version here: https://github.com/" + GITHUB_REPO + "/releases/latest.");
+                BPLogger.info("Please download the latest version here: " + GITHUB_RELEASES_URL + ".");
             }
         }
         return updated;
+    }
+
+    /**
+     * Compares release names such as 7.1-Beta without reporting an older GitHub
+     * release as an update. A stable release is newer than a pre-release with
+     * the same numeric version.
+     */
+    private boolean isCurrentVersionAtLeast(String currentVersion, String latestVersion) {
+        String[] currentParts = normalizeVersion(currentVersion).split("-", 2);
+        String[] latestParts = normalizeVersion(latestVersion).split("-", 2);
+
+        String[] currentNumbers = currentParts[0].split("\\.");
+        String[] latestNumbers = latestParts[0].split("\\.");
+        int length = Math.max(currentNumbers.length, latestNumbers.length);
+
+        try {
+            for (int i = 0; i < length; i++) {
+                int current = i < currentNumbers.length ? Integer.parseInt(currentNumbers[i]) : 0;
+                int latest = i < latestNumbers.length ? Integer.parseInt(latestNumbers[i]) : 0;
+                if (current != latest) return current > latest;
+            }
+        } catch (NumberFormatException ignored) {
+            return currentVersion.equalsIgnoreCase(latestVersion);
+        }
+
+        boolean currentIsPreRelease = currentParts.length > 1;
+        boolean latestIsPreRelease = latestParts.length > 1;
+        if (currentIsPreRelease != latestIsPreRelease) return !currentIsPreRelease;
+        if (!currentIsPreRelease) return true;
+
+        return currentParts[1].compareToIgnoreCase(latestParts[1]) >= 0;
+    }
+
+    private String normalizeVersion(String version) {
+        String normalized = version.trim();
+        return normalized.regionMatches(true, 0, "v", 0, 1) ? normalized.substring(1) : normalized;
     }
 }
