@@ -36,10 +36,10 @@ public class BPSQL {
         boolean uuid = ConfigValues.isStoringUUIDs();
         for (String bankName : BPEconomy.nameList()) {
             if (uuid) {
-                if (getSqlMethods().get(bankName, "uuid", "WHERE uuid='" + p.getUniqueId() + "'").isEmpty())
+                if (getSqlMethods().get(bankName, "uuid", "uuid", p.getUniqueId().toString()).isEmpty())
                     createNewDefault(bankName, p);
             } else {
-                if (getSqlMethods().get(bankName, "account_name", "WHERE account_name='" + p.getName() + "'").isEmpty())
+                if (getSqlMethods().get(bankName, "account_name", "account_name", p.getName()).isEmpty())
                     createNewDefault(bankName, p);
             }
         }

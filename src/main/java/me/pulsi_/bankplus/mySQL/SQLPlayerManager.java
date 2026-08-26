@@ -84,17 +84,17 @@ public class SQLPlayerManager {
     public void updatePlayer(String bankName, BigDecimal debt, BigDecimal balance, int level, BigDecimal offlineInterest) {
         bpsql.fillEmptyRecords(p);
 
-        String condition;
-        if (ConfigValues.isStoringUUIDs()) condition = "WHERE uuid='" + uuid + "'";
-        else condition = "WHERE account_name='" + p.getName() + "'";
+        String whereColumn = ConfigValues.isStoringUUIDs() ? "uuid" : "account_name";
+        String whereValue = ConfigValues.isStoringUUIDs() ? uuid : p.getName();
 
         methods.update(
                 bankName,
-                condition,
-                "debt='" + BPFormatter.styleBigDecimal(debt) + "', " +
-                        "money='" + BPFormatter.styleBigDecimal(balance) + "', " +
-                        "bank_level='" + Math.max(1, level) + "', " +
-                        "interest='" + BPFormatter.styleBigDecimal(offlineInterest) + "'"
+                whereColumn,
+                whereValue,
+                new BPSQLMethods.Column("debt", BPFormatter.styleBigDecimal(debt)),
+                new BPSQLMethods.Column("money", BPFormatter.styleBigDecimal(balance)),
+                new BPSQLMethods.Column("bank_level", String.valueOf(Math.max(1, level))),
+                new BPSQLMethods.Column("interest", BPFormatter.styleBigDecimal(offlineInterest))
         );
     }
 
@@ -106,9 +106,8 @@ public class SQLPlayerManager {
     }
 
     private List<String> resultSet(String bankName, String valueName) {
-        List<String> result;
-        if (ConfigValues.isStoringUUIDs()) result = methods.get(bankName, valueName, "WHERE uuid='" + uuid + "'");
-        else result = methods.get(bankName, valueName, "WHERE account_name='" + p.getName() + "'");
-        return result;
+        String whereColumn = ConfigValues.isStoringUUIDs() ? "uuid" : "account_name";
+        String whereValue = ConfigValues.isStoringUUIDs() ? uuid : p.getName();
+        return methods.get(bankName, valueName, whereColumn, whereValue);
     }
 }

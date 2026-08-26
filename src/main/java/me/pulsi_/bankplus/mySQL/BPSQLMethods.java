@@ -79,28 +79,44 @@ public class BPSQLMethods {
     }
 
     /**
-     * Update an existing values in a column of a table.
-     * <p>
-     * @param tableName The table name.
-     * @param values The new values to set. Format: ColumnName='NewValue', ColumnName='NewValue'...
+     * A column name/value pair to set in an {@link #update} call.
      */
-    public void update(String tableName, String values) {
-        update(tableName, null, values);
+    public static final class Column {
+        private final String name;
+        private final String value;
+
+        public Column(String name, String value) {
+            this.name = name;
+            this.value = value;
+        }
     }
 
     /**
-     * Update an existing values in a column of a table.
+     * Update existing values in a row of a table, optionally restricted to rows matching a condition.
      * <p>
      * @param tableName The table name.
-     * @param values The new values to set. Format: ColumnName='NewValue', ColumnName='NewValue'...
-     * @param condition A condition that must be met to update the column. Example: "WHERE uuid=playerUUID"
+     * @param whereColumn The column to match the condition against, or null to update every row.
+     * @param whereValue The value that {@code whereColumn} must equal. Ignored if {@code whereColumn} is null.
+     * @param columns The columns to set, with their new values.
      */
-    public void update(String tableName, String condition, String values) {
+    public void update(String tableName, String whereColumn, String whereValue, Column... columns) {
         if (!isConnected()) return;
 
+        StringBuilder setClause = new StringBuilder();
+        for (int i = 0; i < columns.length; i++) {
+            setClause.append(columns[i].name).append("=?");
+            if (i + 1 < columns.length) setClause.append(", ");
+        }
+
+        String check = whereColumn != null ? " WHERE " + whereColumn + "=?" : "";
+
         try {
-            String check = condition != null ? " " + condition : "";
-            PreparedStatement statement = connection.prepareStatement("UPDATE " + tableName + " SET " + values + check);
+            PreparedStatement statement = connection.prepareStatement("UPDATE " + tableName + " SET " + setClause + check);
+
+            int index = 1;
+            for (Column column : columns) statement.setString(index++, column.value);
+            if (whereColumn != null) statement.setString(index, whereValue);
+
             statement.executeUpdate();
         } catch (SQLException e) {
             BPLogger.error(e, "Could not update the table \"" + tableName + "\"!");
@@ -115,24 +131,27 @@ public class BPSQLMethods {
      * @return A list of values.
      */
     public List<String> get(String tableName, String columnName) {
-        return get(tableName, columnName, null);
+        return get(tableName, columnName, null, null);
     }
 
     /**
-     * Get a result of values from the selected column of that table.
+     * Get a result of values from the selected column of that table, optionally restricted to rows matching a condition.
      *
      * @param tableName The table name.
      * @param columnName The name of the column from which to take the values.
-     * @param condition The condition that must be met to return as a valid result.
+     * @param whereColumn The column to match the condition against, or null to return every row.
+     * @param whereValue The value that {@code whereColumn} must equal. Ignored if {@code whereColumn} is null.
      * @return A list of values.
      */
-    public List<String> get(String tableName, String columnName, String condition) {
+    public List<String> get(String tableName, String columnName, String whereColumn, String whereValue) {
         List<String> result = new ArrayList<>();
         if (!isConnected()) return result;
 
+        String check = whereColumn != null ? " WHERE " + whereColumn + "=?" : "";
+
         try {
-            String check = condition != null ? " " + condition : "";
             PreparedStatement statement = connection.prepareStatement("SELECT " + columnName + " FROM " + tableName + check);
+            if (whereColumn != null) statement.setString(1, whereValue);
 
             ResultSet set = statement.executeQuery();
             while (set.next()) result.add(set.getString(columnName));
@@ -146,16 +165,18 @@ public class BPSQLMethods {
      * Remove an element from the table.
      *
      * @param tableName The table name.
-     * @param columnName The name of the column to check in.
-     * @param valueName The name that has to be removed from the table.
+     * @param whereColumn The name of the column to check in.
+     * @param whereValue The value that has to be removed from the table.
      */
-    public void removeFrom(String tableName, String columnName, String valueName) {
+    public void removeFrom(String tableName, String whereColumn, String whereValue) {
         if (!isConnected()) return;
 
         try {
-            connection.prepareStatement("REMOVE FROM " + tableName + " WHERE " + columnName + "=" + valueName).executeUpdate();
+            PreparedStatement statement = connection.prepareStatement("DELETE FROM " + tableName + " WHERE " + whereColumn + "=?");
+            statement.setString(1, whereValue);
+            statement.executeUpdate();
         } catch (SQLException e) {
-            BPLogger.error(e, "Could not remove the value \"" + valueName + "\" from the table \"" + tableName + "\"!");
+            BPLogger.error(e, "Could not remove the value \"" + whereValue + "\" from the table \"" + tableName + "\"!");
         }
     }
 
