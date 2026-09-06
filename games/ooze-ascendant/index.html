@@ -1,0 +1,1010 @@
+<title>Ooze Ascendant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070d0a;
+    --bg-deep:#040805;
+    --surface:#0f1b14;
+    --surface-2:#152418;
+    --surface-3:#1c2f20;
+    --border:#243a2b;
+    --border-soft:#1a2b1f;
+    --text:#e9f3ec;
+    --text-dim:#93ab9d;
+    --text-faint:#5c7367;
+    --slime-core:#4fe0a0;
+    --slime-core-2:#2fb583;
+    --slime-glow:#a6ffd9;
+    --ether:#b39dff;
+    --ether-glow:#d9ccff;
+    --gold:#f0c357;
+    --gold-glow:#ffe19a;
+    --danger:#ff5f6d;
+    --crystal:#7fe3ff;
+    --font-display:'Forum', 'Cormorant Garamond', serif;
+    --font-body:'Manrope', system-ui, sans-serif;
+    --font-mono:'Space Mono', 'Courier New', monospace;
+    --radius-lg:20px;
+    --radius-md:12px;
+    --radius-sm:8px;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 700px at 14% -10%, #12261a 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, #10201c 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--slime-core-2); color:#04120b; }
+  h1,h2,h3,.font-display{ font-family:var(--font-display); font-weight:400; letter-spacing:.02em; text-wrap:balance; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  button{ font-family:var(--font-body); }
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:8px; }
+
+  .app{
+    max-width:1200px;
+    margin:0 auto;
+    padding:22px 18px 60px;
+    display:grid;
+    grid-template-columns:minmax(300px,392px) 1fr;
+    gap:20px;
+  }
+  @media (max-width:900px){
+    .app{ grid-template-columns:1fr; padding:14px 12px 44px; }
+  }
+
+  /* ---------- Header ---------- */
+  .masthead{
+    grid-column:1/-1;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding-bottom:6px;
+    border-bottom:1px solid var(--border-soft);
+    margin-bottom:2px;
+    flex-wrap:wrap;
+  }
+  .masthead h1{
+    font-size:clamp(26px,4vw,34px);
+    margin:0;
+    color:var(--slime-glow);
+    text-shadow:0 0 22px rgba(79,224,160,.25);
+  }
+  .masthead .tagline{
+    color:var(--text-faint);
+    font-size:12.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  /* ---------- Resource bar ---------- */
+  .resource-bar{
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:10px;
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius-md);
+    padding:12px 14px;
+  }
+  .res{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-width:0;
+  }
+  .res .glyph{
+    width:30px; height:30px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; flex:none;
+    background:var(--surface-3);
+    border:1px solid var(--border-soft);
+  }
+  .res .val{ font-size:15px; font-weight:700; }
+  .res .lbl{ font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.07em; }
+  .res.gold .glyph{ color:var(--gold); }
+  .res.crystal .glyph{ color:var(--crystal); }
+  .res.skillpt .glyph{ color:var(--ether); }
+  .res.origin .glyph{ color:#ffb4c4; }
+
+  /* ---------- Terrarium panel ---------- */
+  .terrarium-panel{
+    position:relative;
+    align-self:start;
+  }
+  @media (min-width:901px){ .terrarium-panel{ position:sticky; top:16px; } }
+
+  .jar{
+    position:relative;
+    border-radius:var(--radius-lg);
+    background:
+      radial-gradient(120% 100% at 50% -10%, rgba(79,224,160,.10), transparent 60%),
+      linear-gradient(180deg, var(--surface) 0%, var(--bg-deep) 100%);
+    border:1px solid var(--border);
+    padding:20px 18px 16px;
+    overflow:hidden;
+  }
+  .jar::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:radial-gradient(1.5px 1.5px at 20% 30%, rgba(166,255,217,.5) 40%, transparent 41%),
+      radial-gradient(1.5px 1.5px at 70% 60%, rgba(166,255,217,.35) 40%, transparent 41%),
+      radial-gradient(1px 1px at 45% 80%, rgba(166,255,217,.4) 40%, transparent 41%),
+      radial-gradient(1px 1px at 85% 20%, rgba(166,255,217,.3) 40%, transparent 41%),
+      radial-gradient(1.5px 1.5px at 10% 75%, rgba(166,255,217,.3) 40%, transparent 41%);
+    animation:drift 14s linear infinite;
+    opacity:.7;
+    pointer-events:none;
+  }
+  @keyframes drift{ 0%{ transform:translateY(0); } 100%{ transform:translateY(-26px); } }
+
+  .stage-label{ position:relative; text-align:center; margin-bottom:2px; }
+  .stage-name{ font-size:20px; color:var(--slime-glow); }
+  .stage-epithet{ font-size:11.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.09em; margin-top:-2px; }
+
+  .stage-scene{
+    position:relative;
+    height:200px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    margin:6px 0 4px;
+  }
+  .ground{
+    position:absolute; bottom:8px; left:10%; right:10%; height:10px;
+    background:radial-gradient(closest-side, rgba(79,224,160,.28), transparent 70%);
+    filter:blur(2px);
+  }
+
+  /* slime creature */
+  .slime-wrap{ position:relative; width:150px; height:170px; cursor:pointer; user-select:none; }
+  .aura-ring{
+    display:none;
+    position:absolute; left:50%; top:58%; width:170px; height:170px;
+    margin:-85px 0 0 -85px;
+    border-radius:50%;
+    border:1.5px solid rgba(179,157,255,.35);
+    box-shadow:0 0 30px rgba(179,157,255,.25) inset;
+    animation:spin 9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .wings{ display:none; position:absolute; top:38%; width:56px; height:70px; opacity:.85; }
+  .wing-l{ left:-30px; background:radial-gradient(circle at 100% 40%, rgba(179,157,255,.55), transparent 70%); clip-path:polygon(100% 10%, 0 0, 10% 100%, 100% 70%); transform:rotate(-8deg); }
+  .wing-r{ right:-30px; background:radial-gradient(circle at 0% 40%, rgba(179,157,255,.55), transparent 70%); clip-path:polygon(0 10%, 100% 0, 90% 100%, 0 70%); transform:rotate(8deg); }
+
+  .crown{
+    display:none; position:absolute; top:-2px; left:50%; transform:translateX(-50%);
+    width:46px; height:22px;
+    background:linear-gradient(180deg,var(--gold-glow),var(--gold));
+    clip-path:polygon(0% 100%, 0% 40%, 20% 70%, 35% 20%, 50% 60%, 65% 20%, 80% 70%, 100% 40%, 100% 100%);
+    filter:drop-shadow(0 0 6px rgba(240,195,87,.6));
+  }
+  .horns{ display:none; }
+  .horns::before,.horns::after{
+    content:""; position:absolute; top:6px; width:10px; height:26px;
+    background:linear-gradient(180deg,#e7e2ff,#a598d6);
+    border-radius:60% 40% 50% 50%;
+  }
+  .horns::before{ left:38px; transform:rotate(-18deg); }
+  .horns::after{ right:38px; transform:rotate(18deg); }
+
+  .sword{
+    display:none; position:absolute; right:-22px; bottom:18px; width:8px; height:64px;
+    background:linear-gradient(180deg,#dfe7e2,#93a89d);
+    border-radius:2px;
+    box-shadow:0 0 8px rgba(230,255,240,.4);
+    transform:rotate(18deg);
+  }
+  .sword::after{ content:""; position:absolute; top:-6px; left:-6px; width:20px; height:6px; background:#7a8f83; border-radius:2px; }
+
+  .slime{
+    position:absolute; left:50%; bottom:6px; transform:translateX(-50%);
+    width:118px; height:96px;
+    background:
+      radial-gradient(38% 32% at 34% 26%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(80% 80% at 50% 30%, var(--slime-glow), var(--slime-core) 55%, var(--slime-core-2) 100%);
+    border-radius:46% 46% 44% 44% / 64% 64% 40% 40%;
+    box-shadow:0 0 28px rgba(79,224,160,.45), 0 10px 18px rgba(0,0,0,.4);
+    animation:squish 2.6s ease-in-out infinite;
+    transition:background .6s ease, box-shadow .6s ease;
+  }
+  .slime .eye{ position:absolute; top:38px; width:9px; height:12px; background:#0c1a13; border-radius:50%; }
+  .slime .eye::after{ content:""; position:absolute; top:2px; left:1.5px; width:3px; height:3px; background:#eafff5; border-radius:50%; }
+  .slime .eye.l{ left:38px; } .slime .eye.r{ right:38px; }
+  .slime .blush{ position:absolute; top:52px; width:10px; height:5px; background:rgba(255,140,150,.35); border-radius:50%; filter:blur(1px); }
+  .slime .blush.l{ left:26px; } .slime .blush.r{ right:26px; }
+
+  @keyframes squish{
+    0%,100%{ transform:translateX(-50%) scale(1,1); }
+    50%{ transform:translateX(-50%) scale(1.06,.92); }
+  }
+  .slime-wrap.hit .slime{ animation:squish 2.6s ease-in-out infinite, punch .18s ease-out; }
+  @keyframes punch{ 0%{ filter:brightness(1); } 40%{ filter:brightness(1.6); } 100%{ filter:brightness(1); } }
+
+  .sparkle{
+    position:absolute; pointer-events:none; font-family:var(--font-mono); font-weight:700; font-size:12px;
+    color:var(--slime-glow); text-shadow:0 0 6px rgba(79,224,160,.6);
+    animation:floatUp .8s ease-out forwards;
+  }
+  @keyframes floatUp{ 0%{ opacity:1; transform:translateY(0); } 100%{ opacity:0; transform:translateY(-46px); } }
+
+  /* stage decoration toggles */
+  #slimeWrap[data-stage="5"] .aura-ring, #slimeWrap[data-stage="6"] .aura-ring{ display:block; }
+  #slimeWrap[data-stage="5"] .wings, #slimeWrap[data-stage="6"] .wings{ display:block; }
+  #slimeWrap[data-stage="4"] .crown, #slimeWrap[data-stage="6"] .crown{ display:block; }
+  #slimeWrap[data-stage="6"] .horns{ display:block; }
+  #slimeWrap[data-stage="3"] .sword{ display:block; }
+
+  /* level / xp */
+  .lvl-row{ display:flex; align-items:baseline; justify-content:space-between; margin-top:4px; font-size:12.5px; color:var(--text-dim); }
+  .lvl-row b{ color:var(--text); font-family:var(--font-mono); }
+  .bar{ position:relative; height:9px; border-radius:6px; background:var(--surface-3); border:1px solid var(--border-soft); overflow:hidden; margin-top:4px; }
+  .bar > i{ position:absolute; inset:0; width:0%; display:block; border-radius:6px 0 0 6px; transition:width .25s ease; }
+  .bar.xp > i{ background:linear-gradient(90deg,var(--slime-core-2),var(--slime-glow)); }
+  .bar.enemy > i{ background:linear-gradient(90deg,#c23f4b,var(--danger)); }
+
+  .stat-row{ display:flex; gap:8px; margin-top:12px; }
+  .stat-chip{ flex:1; background:var(--surface-2); border:1px solid var(--border-soft); border-radius:var(--radius-sm); padding:7px 9px; text-align:center; }
+  .stat-chip .n{ font-family:var(--font-mono); font-weight:700; font-size:14px; }
+  .stat-chip .l{ font-size:9.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.07em; }
+
+  .absorb-btn{
+    position:relative; width:100%; margin-top:12px; padding:12px;
+    border-radius:var(--radius-md); border:1px solid var(--slime-core-2);
+    background:linear-gradient(180deg, var(--surface-3), var(--surface-2));
+    color:var(--slime-glow); font-weight:700; font-size:14.5px; letter-spacing:.02em;
+    cursor:pointer; overflow:hidden;
+  }
+  .absorb-btn:active{ transform:translateY(1px); }
+  .absorb-btn .cd{
+    position:absolute; inset:0; background:rgba(4,10,7,.72);
+    transform-origin:left; transform:scaleX(0);
+  }
+  .absorb-btn:disabled{ cursor:default; }
+  .absorb-btn small{ display:block; font-family:var(--font-mono); font-weight:400; font-size:10.5px; color:var(--text-faint); margin-top:2px; }
+
+  /* enemy card */
+  .enemy-card{ margin-top:14px; background:var(--surface-2); border:1px solid var(--border-soft); border-radius:var(--radius-md); padding:10px 12px; }
+  .enemy-head{ display:flex; align-items:center; justify-content:space-between; font-size:12.5px; color:var(--text-dim); }
+  .enemy-head .name{ color:var(--text); font-weight:700; }
+  .enemy-head .name.boss{ color:#ffb4a8; }
+  .enemy-hp-num{ font-family:var(--font-mono); font-size:11px; color:var(--text-faint); margin-top:3px; text-align:right; }
+
+  /* combat log */
+  .log{ margin-top:12px; height:132px; overflow-y:auto; font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); display:flex; flex-direction:column-reverse; gap:3px; padding-right:2px; }
+  .log div{ opacity:.9; }
+  .log .kill{ color:var(--text-dim); }
+  .log .boss{ color:#ffb4a8; }
+  .log .drop{ color:var(--crystal); }
+  .log .lvl{ color:var(--slime-glow); }
+  .log .evo{ color:var(--gold); }
+
+  /* ---------- Control panel ---------- */
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .tab-btn{
+    padding:8px 14px; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text-dim); font-size:13px; font-weight:600;
+    cursor:pointer; letter-spacing:.01em;
+  }
+  .tab-btn.active{ background:var(--surface-3); color:var(--slime-glow); border-color:var(--slime-core-2); }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  .panel-card{ background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-lg); padding:16px; }
+  .panel-card + .panel-card{ margin-top:14px; }
+  .panel-title{ font-size:17px; margin:0 0 4px; color:var(--text); }
+  .panel-sub{ font-size:12.5px; color:var(--text-faint); margin:0 0 14px; }
+
+  .list{ display:flex; flex-direction:column; gap:10px; }
+  .item-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface-2); border:1px solid var(--border-soft); border-radius:var(--radius-md);
+    padding:11px 12px;
+  }
+  .item-row .icon{ width:38px; height:38px; border-radius:10px; background:var(--surface-3); display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; border:1px solid var(--border-soft); }
+  .item-row .info{ flex:1; min-width:0; }
+  .item-row .info .name{ font-weight:700; font-size:13.5px; display:flex; align-items:center; gap:8px; }
+  .item-row .info .desc{ font-size:11.5px; color:var(--text-faint); margin-top:1px; }
+  .item-row .info .desc b{ color:var(--text-dim); font-family:var(--font-mono); }
+  .owned-pill{ font-family:var(--font-mono); font-size:10.5px; background:var(--surface-3); border:1px solid var(--border-soft); border-radius:999px; padding:1px 8px; color:var(--slime-glow); }
+  .buy-btn{
+    flex:none; padding:9px 13px; border-radius:var(--radius-sm); border:1px solid var(--border);
+    background:var(--surface-3); color:var(--text); font-weight:700; font-size:12.5px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:1px; min-width:78px;
+  }
+  .buy-btn .cost{ font-family:var(--font-mono); font-size:11px; color:var(--gold); }
+  .buy-btn:disabled{ opacity:.42; cursor:not-allowed; }
+  .buy-btn:not(:disabled):hover{ border-color:var(--slime-core-2); }
+
+  .skill-row .buy-btn{ min-width:64px; }
+  .skill-bar{ display:flex; gap:3px; margin-top:6px; }
+  .skill-bar i{ flex:1; height:5px; border-radius:3px; background:var(--surface-3); }
+  .skill-bar i.on{ background:var(--ether); }
+
+  .evo-track{ display:flex; flex-direction:column; gap:10px; }
+  .evo-node{ display:flex; gap:12px; align-items:center; border:1px solid var(--border-soft); background:var(--surface-2); border-radius:var(--radius-md); padding:11px 12px; }
+  .evo-node .dot{ width:12px; height:12px; border-radius:50%; flex:none; background:var(--surface-3); border:1px solid var(--border); }
+  .evo-node.done .dot{ background:var(--slime-core); box-shadow:0 0 8px rgba(79,224,160,.6); }
+  .evo-node.current .dot{ background:var(--gold); box-shadow:0 0 8px rgba(240,195,87,.6); }
+  .evo-node .name{ font-weight:700; font-size:13.5px; }
+  .evo-node .req{ font-size:11.5px; color:var(--text-faint); font-family:var(--font-mono); }
+  .evo-node.done .name{ color:var(--text-dim); }
+
+  .evolve-cta{
+    margin-top:14px; width:100%; padding:13px; border-radius:var(--radius-md);
+    background:linear-gradient(90deg, var(--gold), var(--gold-glow)); color:#241a04;
+    border:none; font-weight:800; font-size:14px; letter-spacing:.02em; cursor:pointer;
+  }
+  .evolve-cta:disabled{ background:var(--surface-3); color:var(--text-faint); cursor:not-allowed; }
+
+  .prestige-box{ margin-top:14px; padding:14px; border-radius:var(--radius-md); border:1px dashed rgba(179,157,255,.4); background:rgba(179,157,255,.06); }
+  .prestige-box p{ font-size:12.5px; color:var(--text-dim); margin:4px 0 10px; }
+  .prestige-btn{ width:100%; padding:11px; border-radius:var(--radius-sm); border:1px solid var(--ether); background:transparent; color:var(--ether-glow); font-weight:700; cursor:pointer; }
+  .prestige-btn:disabled{ opacity:.4; cursor:not-allowed; border-color:var(--border); color:var(--text-faint); }
+
+  .ach-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .ach{ border:1px solid var(--border-soft); background:var(--surface-2); border-radius:var(--radius-md); padding:10px; opacity:.4; }
+  .ach.unlocked{ opacity:1; border-color:var(--slime-core-2); }
+  .ach .name{ font-weight:700; font-size:12.5px; }
+  .ach .desc{ font-size:11px; color:var(--text-faint); margin-top:2px; }
+
+  .toast-wrap{ position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:50; display:flex; flex-direction:column; gap:6px; align-items:center; }
+  .toast{ background:var(--surface-3); border:1px solid var(--slime-core-2); color:var(--slime-glow); padding:9px 16px; border-radius:999px; font-size:12.5px; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,.4); animation:toastIn .25s ease; }
+  @keyframes toastIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:translateY(0); } }
+
+  footer.credits{ grid-column:1/-1; text-align:center; color:var(--text-faint); font-size:11px; margin-top:6px; }
+
+  @media (prefers-reduced-motion:reduce){
+    .slime, .jar::before, .aura-ring, .sparkle{ animation:none !important; }
+  }
+</style>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="app">
+  <div class="masthead">
+    <h1>Ooze Ascendant</h1>
+    <div class="tagline">a jelly's road to dominion</div>
+  </div>
+
+  <div class="resource-bar">
+    <div class="res gold"><div class="glyph">◎</div><div><div class="val mono" id="rGold">0</div><div class="lbl">Gold</div></div></div>
+    <div class="res crystal"><div class="glyph">◆</div><div><div class="val mono" id="rCrystal">0</div><div class="lbl">Ether Crystals</div></div></div>
+    <div class="res skillpt"><div class="glyph">✦</div><div><div class="val mono" id="rSkill">0</div><div class="lbl">Skill Points</div></div></div>
+    <div class="res origin"><div class="glyph">✺</div><div><div class="val mono" id="rOrigin">0</div><div class="lbl">Origin Shards</div></div></div>
+  </div>
+
+  <!-- LEFT: terrarium -->
+  <div class="terrarium-panel">
+    <div class="jar">
+      <div class="stage-label">
+        <div class="stage-name" id="stageName">Wandering Slime</div>
+        <div class="stage-epithet" id="stageEpithet">a body of water and instinct</div>
+      </div>
+
+      <div class="stage-scene">
+        <div class="ground"></div>
+        <div class="slime-wrap" id="slimeWrap" data-stage="0" title="Tap to absorb">
+          <div class="aura-ring"></div>
+          <div class="wings wing-l"></div>
+          <div class="wings wing-r"></div>
+          <div class="crown"></div>
+          <div class="sword"></div>
+          <div class="slime" id="slimeBody">
+            <div class="horns"></div>
+            <div class="eye l"></div>
+            <div class="eye r"></div>
+            <div class="blush l"></div>
+            <div class="blush r"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lvl-row"><span>Level <b class="mono" id="lvlNum">1</b></span><span class="mono" id="xpNum">0 / 50 EXP</span></div>
+      <div class="bar xp"><i id="xpBar"></i></div>
+
+      <div class="stat-row">
+        <div class="stat-chip"><div class="n" id="statAtk">0</div><div class="l">Attack</div></div>
+        <div class="stat-chip"><div class="n" id="statEth">0</div><div class="l">Ether</div></div>
+        <div class="stat-chip"><div class="n" id="statTier">1</div><div class="l">Depth Tier</div></div>
+      </div>
+
+      <button class="absorb-btn" id="absorbBtn">
+        <div class="cd" id="absorbCd"></div>
+        <span id="absorbLabel">ABSORB</span>
+        <small id="absorbSub">burst strike · analyze for crystals</small>
+      </button>
+
+      <div class="enemy-card">
+        <div class="enemy-head">
+          <span class="name" id="enemyName">Bog Rat</span>
+          <span id="enemyIcon">🐀</span>
+        </div>
+        <div class="bar enemy"><i id="enemyBar"></i></div>
+        <div class="enemy-hp-num mono" id="enemyHpNum">10 / 10</div>
+      </div>
+
+      <div class="log" id="combatLog"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: control panel -->
+  <div class="control-panel">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="army">Dominion</button>
+      <button class="tab-btn" data-tab="skills">Skills</button>
+      <button class="tab-btn" data-tab="evolution">Evolution</button>
+      <button class="tab-btn" data-tab="achievements">Achievements</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-army">
+      <div class="panel-card">
+        <h2 class="panel-title">Denizens of the Dominion</h2>
+        <p class="panel-sub">Recruit monsters to work the territory while you're away. They earn gold every second, on or offline.</p>
+        <div class="list" id="armyList"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-skills">
+      <div class="panel-card">
+        <h2 class="panel-title">Instincts &amp; Skills</h2>
+        <p class="panel-sub">Spend skill points earned from leveling and from felling tier wardens.</p>
+        <div class="list" id="skillList"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-evolution">
+      <div class="panel-card">
+        <h2 class="panel-title">Path of Evolution</h2>
+        <p class="panel-sub">Reach the level, then spend Ether Crystals earned from tier wardens to transform.</p>
+        <div class="evo-track" id="evoTrack"></div>
+        <button class="evolve-cta" id="evolveBtn" disabled>Evolve</button>
+      </div>
+      <div class="panel-card prestige-box">
+        <h2 class="panel-title" style="color:var(--ether-glow)">Reincarnate</h2>
+        <p>Shed this body and return to the primordial slime. Your dominion resets, but every gold piece ever earned condenses into permanent Origin Shards (+5% to all gains, each, forever).</p>
+        <div class="mono" id="prestigePreview" style="font-size:12.5px;color:var(--text-dim);margin-bottom:10px;">Would grant +0 Origin Shards</div>
+        <button class="prestige-btn" id="prestigeBtn" disabled>Reincarnate</button>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-achievements">
+      <div class="panel-card">
+        <h2 class="panel-title">Achievements</h2>
+        <p class="panel-sub">Small marks of a long journey.</p>
+        <div class="ach-grid" id="achGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="credits">Original fan-made idle RPG inspired by isekai slime-reincarnation stories · progress saves automatically to this browser</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= CONFIG ================= */
+  var STAGES = [
+    { name:"Wandering Slime", epithet:"a body of water and instinct", minLevel:1,  crystals:0,  hp:1,  atk:1,   eth:1  },
+    { name:"Crystal Slime",   epithet:"flesh gone half translucent",   minLevel:10, crystals:1,  hp:1.6,atk:1.5, eth:1.4 },
+    { name:"Dire Slime",      epithet:"a jagged, hungrier shape",      minLevel:25, crystals:3,  hp:2.6,atk:2.3, eth:1.9 },
+    { name:"Slime Knight",    epithet:"a blade grows where none should", minLevel:45, crystals:6, hp:4.4,atk:3.6, eth:2.6 },
+    { name:"Slime Lord",      epithet:"the dominion kneels",           minLevel:70, crystals:11, hp:7.2,atk:5.4, eth:3.6 },
+    { name:"Void-Touched Lord", epithet:"wings unfold from nothing",   minLevel:110,crystals:18, hp:12, atk:8.4, eth:5.1 },
+    { name:"Demon Lord Avatar", epithet:"a name given, a throne claimed", minLevel:170,crystals:30,hp:20,atk:13.5,eth:7.4 }
+  ];
+
+  var ARMY = [
+    { id:"goblin",   name:"Bog Goblins",     icon:"👹", desc:"Forage the marsh for scrap gold.", baseCost:15,   mult:1.13, gps:0.6, minStage:0 },
+    { id:"kobold",   name:"Marsh Kobolds",   icon:"🦎", desc:"Trap-runners; steady coin from tolls.", baseCost:120,  mult:1.14, gps:4,   minStage:0 },
+    { id:"wolves",   name:"Direwolf Pack",   icon:"🐺", desc:"Hunt the deep bracken for trade goods.", baseCost:900,  mult:1.15, gps:26,  minStage:1 },
+    { id:"ogre",     name:"Ogre Brutes",     icon:"👺", desc:"Muscle for the dominion's quarries.", baseCost:6500, mult:1.16, gps:150, minStage:2 },
+    { id:"harpy",    name:"Harpy Swarm",     icon:"🦲", desc:"Raid passing caravans from above.", baseCost:48000,mult:1.17, gps:900, minStage:3 },
+    { id:"wyrm",     name:"Wyrm Broodlings", icon:"🐉", desc:"Hoard-builders; slow to mature, vast returns.", baseCost:360000,mult:1.18, gps:5200,minStage:4 }
+  ];
+
+  var SKILLS = [
+    { id:"hunger",  name:"Voracious Hunger",   desc:"Attack per level", icon:"⚔️", max:15, per:0.02 },
+    { id:"ether",   name:"Ether Attunement",   desc:"Idle gold &amp; ether per level", icon:"✨", max:15, per:0.03 },
+    { id:"analyze", name:"Analyze Weakness",   desc:"Absorb damage &amp; crystal luck per level", icon:"🔍", max:15, per:0.025 },
+    { id:"swarm",   name:"Swarm Tactics",      desc:"Dominion gold income per level", icon:"💑", max:15, per:0.025 },
+    { id:"rapid",   name:"Rapid Metabolism",   desc:"Absorb cooldown reduced per level", icon:"⏱️", max:10, per:0.05 }
+  ];
+
+  var MONSTER_POOL = ["Bog Rat","Marsh Newt","Bracken Wolf","Thistle Boar","Moss Troll","Fen Harpy","Bramble Ogre","Ashfen Serpent"];
+  var MONSTER_ICONS = ["🐀","🦎","🐺","🐗","👹","🦹","👺","🐍"];
+  var TIER_WORDS = ["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+
+  var ACHIEVEMENTS = [
+    { id:"first_blood", name:"First Blood", desc:"Defeat your first monster.", cond:function(s){ return s.stats.totalKills>=1; } },
+    { id:"lvl10", name:"Growing Pains", desc:"Reach level 10.", cond:function(s){ return s.level>=10; } },
+    { id:"lvl50", name:"Something Stirs", desc:"Reach level 50.", cond:function(s){ return s.level>=50; } },
+    { id:"lvl100", name:"Beyond Slime", desc:"Reach level 100.", cond:function(s){ return s.level>=100; } },
+    { id:"gold1k", name:"Modest Hoard", desc:"Earn 1,000 total gold.", cond:function(s){ return s.stats.totalGold>=1000; } },
+    { id:"gold1m", name:"A Real Hoard", desc:"Earn 1,000,000 total gold.", cond:function(s){ return s.stats.totalGold>=1e6; } },
+    { id:"stage3", name:"Knighted", desc:"Evolve into a Slime Knight.", cond:function(s){ return s.stage>=3; } },
+    { id:"stage6", name:"A Name Claimed", desc:"Reach the final evolution.", cond:function(s){ return s.stage>=6; } },
+    { id:"boss10", name:"Warden Slayer", desc:"Defeat 10 tier wardens.", cond:function(s){ return s.stats.bossKills>=10; } },
+    { id:"army50", name:"Growing Dominion", desc:"Recruit 50 total denizens.", cond:function(s){ return totalArmy(s)>=50; } },
+    { id:"reborn", name:"Reborn", desc:"Reincarnate for the first time.", cond:function(s){ return s.originShards>=1; } },
+    { id:"crystal20", name:"Crystal Hoarder", desc:"Hold 20 Ether Crystals at once.", cond:function(s){ return s.crystals>=20; } }
+  ];
+
+  var SAVE_KEY = "ooze_ascendant_save_v1";
+
+  /* ================= STATE ================= */
+  function freshState(){
+    return {
+      level:1, exp:0, gold:0, crystals:0, skillPoints:0, stage:0,
+      skills:{ hunger:0, ether:0, analyze:0, swarm:0, rapid:0 },
+      army:{ goblin:0, kobold:0, wolves:0, ogre:0, harpy:0, wyrm:0 },
+      dungeon:{ tier:1, kill:0, isBoss:false, name:"", icon:"", maxHp:10, hp:10, seed:0 },
+      originShards:0,
+      unlocked:{},
+      stats:{ totalGold:0, totalKills:0, bossKills:0 },
+      absorbReadyAt:0,
+      lastTick:Date.now()
+    };
+  }
+
+  var state = load() || freshState();
+  if(!state.dungeon.name) spawnMonster(true);
+
+  function save(){
+    state.lastTick = Date.now();
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return null;
+      var s = JSON.parse(raw);
+      var f = freshState();
+      for(var k in f){ if(!(k in s)) s[k] = f[k]; }
+      return s;
+    }catch(e){ return null; }
+  }
+
+  /* ================= DERIVED STATS ================= */
+  function stageCfg(){ return STAGES[state.stage]; }
+  function originMult(){ return 1 + state.originShards*0.05; }
+
+  function baseAtk(){ return 4 + state.level*2.1; }
+  function baseEth(){ return 3 + state.level*1.3; }
+
+  function derivedAtk(){
+    var v = baseAtk() * stageCfg().atk * originMult();
+    v *= (1 + state.skills.hunger*SKILLS[0].per);
+    return v;
+  }
+  function derivedEth(){
+    var v = baseEth() * stageCfg().eth * originMult();
+    v *= (1 + state.skills.ether*SKILLS[1].per);
+    return v;
+  }
+  function idleGoldMult(){
+    var v = 1 * originMult();
+    v *= (1 + state.skills.ether*SKILLS[1].per);
+    v *= (1 + state.skills.swarm*SKILLS[3].per);
+    v *= (1 + derivedEth()*0.01);
+    return v;
+  }
+  function absorbCooldownMs(){
+    var base = 1400;
+    var reduced = base * (1 - Math.min(0.6, state.skills.rapid*SKILLS[4].per));
+    return Math.max(500, reduced);
+  }
+  function crystalLuck(){ return 0.05 + state.skills.analyze*SKILLS[2].per*0.4; }
+
+  function expToNext(lvl){ return Math.floor(48 * Math.pow(lvl, 1.55)) + 20; }
+
+  function armyCost(unit, owned){ return Math.ceil(unit.baseCost * Math.pow(unit.mult, owned)); }
+  function totalArmy(s){ var t=0; for(var k in s.army) t+=s.army[k]; return t; }
+  function armyGps(){
+    var total = 0;
+    for(var i=0;i<ARMY.length;i++){
+      var u = ARMY[i];
+      total += (state.army[u.id]||0) * u.gps;
+    }
+    return total * idleGoldMult();
+  }
+
+  /* ================= FORMAT ================= */
+  function fmt(n){
+    n = Math.floor(n);
+    if(n < 1000) return String(n);
+    var units = ["K","M","B","T","Qa","Qi","Sx"];
+    var u = -1;
+    while(n >= 1000 && u < units.length-1){ n/=1000; u++; }
+    return n.toFixed(n<10?2:(n<100?1:0)) + units[u];
+  }
+
+  /* ================= DUNGEON ================= */
+  function tierRoman(t){ return TIER_WORDS[(t-1)%TIER_WORDS.length] + (t>10 ? "+"+Math.floor((t-1)/10) : ""); }
+
+  function spawnMonster(silent){
+    var d = state.dungeon;
+    d.kill = d.kill||0;
+    var isBoss = d.kill>0 && d.kill % 8 === 0;
+    var poolIdx = (d.tier-1) % MONSTER_POOL.length;
+    var growth = Math.pow(1.22, d.tier-1);
+    var baseHp = 10 * growth;
+    d.isBoss = isBoss;
+    d.name = isBoss ? ("Tier "+tierRoman(d.tier)+" Warden") : MONSTER_POOL[poolIdx];
+    d.icon = isBoss ? "👑" : MONSTER_ICONS[poolIdx];
+    d.maxHp = Math.ceil(baseHp * (isBoss?7:1));
+    d.hp = d.maxHp;
+    if(!silent) renderEnemy();
+  }
+
+  function killMonster(){
+    var d = state.dungeon;
+    var goldReward = (6 + d.tier*3) * (d.isBoss?5:1) * idleGoldMult();
+    var expReward = (5 + d.tier*2.4) * (d.isBoss?4:1);
+    addGold(goldReward);
+    addExp(expReward);
+    state.stats.totalKills++;
+    logLine((d.isBoss?"boss":"kill"), (d.isBoss? ("Warden "+d.name+" felled! ") : ("Slew "+d.name+". ")) + "+"+fmt(goldReward)+"g +"+fmt(expReward)+"xp");
+
+    if(d.isBoss){
+      state.stats.bossKills++;
+      state.skillPoints += 1;
+      var crystalChance = 1.0;
+      if(Math.random() < crystalChance){
+        state.crystals += 1;
+        logLine("drop", "The warden yields an Ether Crystal. (◆ "+state.crystals+")");
+      }
+    }
+
+    d.kill++;
+    if(d.kill % 8 === 0 && !d.isBoss){ /* next one is boss, same tier */ }
+    else if(d.kill % 8 === 1 && d.kill>1){ d.tier++; }
+    spawnMonster();
+    checkAchievements();
+  }
+
+  /* ================= ACTIONS ================= */
+  function addGold(g){ state.gold += g; state.stats.totalGold += g; }
+  function addExp(x){
+    state.exp += x;
+    var need = expToNext(state.level);
+    while(state.exp >= need){
+      state.exp -= need;
+      state.level++;
+      state.skillPoints += 1;
+      logLine("lvl", "Reached level "+state.level+"!");
+      need = expToNext(state.level);
+    }
+  }
+
+  function doAbsorb(){
+    var now = Date.now();
+    if(now < state.absorbReadyAt) return;
+    state.absorbReadyAt = now + absorbCooldownMs();
+    var dmg = derivedAtk() * (3 + state.skills.analyze*SKILLS[2].per*2);
+    state.dungeon.hp -= dmg;
+    spawnSparkle("-"+fmt(dmg));
+    hitPulse();
+    if(Math.random() < crystalLuck()*0.15){
+      state.crystals += 1;
+      logLine("drop", "A flash of insight yields an Ether Crystal. (◆ "+state.crystals+")");
+    }
+    if(state.dungeon.hp <= 0) killMonster();
+    renderEnemy();
+    renderTopStats();
+    save();
+  }
+
+  function buyUnit(id, qty){
+    var u = null; for(var i=0;i<ARMY.length;i++) if(ARMY[i].id===id) u = ARMY[i];
+    if(!u) return;
+    for(var n=0;n<qty;n++){
+      var cost = armyCost(u, state.army[id]);
+      if(state.gold < cost) break;
+      state.gold -= cost;
+      state.army[id]++;
+    }
+    renderArmy(); renderTopStats(); save();
+  }
+
+  function buySkill(id){
+    var cfg = null; for(var i=0;i<SKILLS.length;i++) if(SKILLS[i].id===id) cfg = SKILLS[i];
+    if(!cfg) return;
+    if(state.skillPoints<=0 || state.skills[id]>=cfg.max) return;
+    state.skillPoints--; state.skills[id]++;
+    renderSkills(); renderTopStats(); renderTerrariumStats(); save();
+  }
+
+  function tryEvolve(){
+    var next = STAGES[state.stage+1];
+    if(!next) return;
+    if(state.level < next.minLevel || state.crystals < next.crystals) return;
+    state.crystals -= next.crystals;
+    state.stage++;
+    logLine("evo", "Evolution! You are now a "+next.name+".");
+    toast("Evolved into "+next.name+"!");
+    renderAll(); save();
+  }
+
+  function prestigePreviewShards(){
+    return Math.floor(Math.sqrt(Math.max(0,state.stats.totalGold)/1e5));
+  }
+  function tryPrestige(){
+    if(state.stage < 3) return;
+    var gained = prestigePreviewShards();
+    if(gained<=0) return;
+    var keepAch = state.unlocked;
+    var keepShards = state.originShards + gained;
+    var keepStats = state.stats;
+    state = freshState();
+    state.unlocked = keepAch;
+    state.originShards = keepShards;
+    state.stats = keepStats;
+    spawnMonster(true);
+    logLine("evo", "You dissolve back into primordial ooze, carrying "+gained+" Origin Shard"+(gained===1?"":"s")+" forward.");
+    toast("Reincarnated — +"+gained+" Origin Shards");
+    renderAll(); save();
+  }
+
+  function checkAchievements(){
+    var newly = [];
+    for(var i=0;i<ACHIEVEMENTS.length;i++){
+      var a = ACHIEVEMENTS[i];
+      if(!state.unlocked[a.id] && a.cond(state)){
+        state.unlocked[a.id] = true;
+        newly.push(a);
+      }
+    }
+    if(newly.length){
+      renderAchievements();
+      newly.forEach(function(a){ toast("Achievement: "+a.name); });
+    }
+  }
+
+  /* ================= RENDER ================= */
+  var logEl = document.getElementById("combatLog");
+  function logLine(cls, text){
+    var div = document.createElement("div");
+    div.className = cls;
+    div.textContent = "› " + text;
+    logEl.appendChild(div);
+    while(logEl.children.length > 40) logEl.removeChild(logEl.firstChild);
+    logEl.scrollTop = 0;
+  }
+
+  function toast(msg){
+    var wrap = document.getElementById("toastWrap");
+    var t = document.createElement("div");
+    t.className = "toast"; t.textContent = msg;
+    wrap.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 2600);
+  }
+
+  function spawnSparkle(text){
+    var wrap = document.getElementById("slimeWrap");
+    var s = document.createElement("div");
+    s.className = "sparkle";
+    s.textContent = text;
+    s.style.left = (40+Math.random()*40)+"px";
+    s.style.top = (20+Math.random()*20)+"px";
+    wrap.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 820);
+  }
+  function hitPulse(){
+    var wrap = document.getElementById("slimeWrap");
+    wrap.classList.remove("hit"); void wrap.offsetWidth; wrap.classList.add("hit");
+  }
+
+  function renderTopStats(){
+    document.getElementById("rGold").textContent = fmt(state.gold);
+    document.getElementById("rCrystal").textContent = fmt(state.crystals);
+    document.getElementById("rSkill").textContent = fmt(state.skillPoints);
+    document.getElementById("rOrigin").textContent = fmt(state.originShards);
+  }
+
+  function renderTerrariumStats(){
+    var cfg = stageCfg();
+    document.getElementById("stageName").textContent = cfg.name;
+    document.getElementById("stageEpithet").textContent = cfg.epithet;
+    document.getElementById("slimeWrap").setAttribute("data-stage", state.stage);
+    document.getElementById("lvlNum").textContent = state.level;
+    var need = expToNext(state.level);
+    document.getElementById("xpNum").textContent = fmt(state.exp)+" / "+fmt(need)+" EXP";
+    document.getElementById("xpBar").style.width = Math.min(100,(state.exp/need)*100)+"%";
+    document.getElementById("statAtk").textContent = fmt(derivedAtk());
+    document.getElementById("statEth").textContent = fmt(derivedEth());
+    document.getElementById("statTier").textContent = tierRoman(state.dungeon.tier);
+  }
+
+  function renderEnemy(){
+    var d = state.dungeon;
+    var nameEl = document.getElementById("enemyName");
+    nameEl.textContent = (d.isBoss? "⚔ " : "") + d.name;
+    nameEl.className = "name" + (d.isBoss? " boss":"");
+    document.getElementById("enemyIcon").textContent = d.icon;
+    document.getElementById("enemyBar").style.width = Math.max(0,(d.hp/d.maxHp)*100)+"%";
+    document.getElementById("enemyHpNum").textContent = fmt(Math.max(0,d.hp))+" / "+fmt(d.maxHp);
+  }
+
+  function renderArmy(){
+    var wrap = document.getElementById("armyList");
+    wrap.innerHTML = "";
+    ARMY.forEach(function(u){
+      if(state.stage < u.minStage) return;
+      var owned = state.army[u.id]||0;
+      var cost = armyCost(u, owned);
+      var row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML =
+        '<div class="icon">'+u.icon+'</div>'+
+        '<div class="info"><div class="name">'+u.name+' <span class="owned-pill">x'+owned+'</span></div>'+
+        '<div class="desc">'+u.desc+' &middot; <b>'+fmt(u.gps*idleGoldMult())+'g/s</b> each</div></div>'+
+        '<button class="buy-btn" '+(state.gold<cost?'disabled':'')+'><span>Recruit</span><span class="cost">'+fmt(cost)+'g</span></button>';
+      row.querySelector("button").addEventListener("click", function(id){ return function(){ buyUnit(id,1); }; }(u.id));
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderSkills(){
+    var wrap = document.getElementById("skillList");
+    wrap.innerHTML = "";
+    SKILLS.forEach(function(sk){
+      var lvl = state.skills[sk.id]||0;
+      var row = document.createElement("div");
+      row.className = "item-row skill-row";
+      var bars = "";
+      for(var i=0;i<sk.max;i++) bars += '<i class="'+(i<lvl?'on':'')+'"></i>';
+      row.innerHTML =
+        '<div class="icon">'+sk.icon+'</div>'+
+        '<div class="info"><div class="name">'+sk.name+' <span class="owned-pill">Lv '+lvl+'/'+sk.max+'</span></div>'+
+        '<div class="desc">'+sk.desc+' (+'+(sk.per*100).toFixed(1)+'%/lv)</div>'+
+        '<div class="skill-bar">'+bars+'</div></div>'+
+        '<button class="buy-btn" '+((state.skillPoints<=0||lvl>=sk.max)?'disabled':'')+'><span>Train</span><span class="cost">1 ✦</span></button>';
+      row.querySelector("button").addEventListener("click", function(id){ return function(){ buySkill(id); }; }(sk.id));
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderEvolution(){
+    var wrap = document.getElementById("evoTrack");
+    wrap.innerHTML = "";
+    STAGES.forEach(function(s,i){
+      var node = document.createElement("div");
+      var cls = "evo-node" + (i<state.stage?" done":"") + (i===state.stage?" current":"");
+      node.className = cls;
+      node.innerHTML = '<div class="dot"></div><div style="flex:1"><div class="name">'+s.name+'</div>'+
+        '<div class="req">'+(i===0?"starting form":"Lv "+s.minLevel+" · ◆"+s.crystals)+'</div></div>';
+      wrap.appendChild(node);
+    });
+    var next = STAGES[state.stage+1];
+    var btn = document.getElementById("evolveBtn");
+    if(!next){ btn.textContent = "Final Form Reached"; btn.disabled = true; }
+    else{
+      var can = state.level>=next.minLevel && state.crystals>=next.crystals;
+      btn.textContent = "Evolve to "+next.name+" (Lv "+next.minLevel+", ◆"+next.crystals+")";
+      btn.disabled = !can;
+    }
+    var pBtn = document.getElementById("prestigeBtn");
+    var gained = prestigePreviewShards();
+    document.getElementById("prestigePreview").textContent = "Would grant +"+gained+" Origin Shard"+(gained===1?"":"s")+ (state.stage<3 ? "  (reach Slime Knight to unlock)" : "");
+    pBtn.disabled = !(state.stage>=3 && gained>0);
+  }
+
+  function renderAchievements(){
+    var wrap = document.getElementById("achGrid");
+    wrap.innerHTML = "";
+    ACHIEVEMENTS.forEach(function(a){
+      var on = !!state.unlocked[a.id];
+      var d = document.createElement("div");
+      d.className = "ach"+(on?" unlocked":"");
+      d.innerHTML = '<div class="name">'+(on?"✓ ":"• ")+a.name+'</div><div class="desc">'+a.desc+'</div>';
+      wrap.appendChild(d);
+    });
+  }
+
+  function renderAll(){
+    renderTopStats();
+    renderTerrariumStats();
+    renderEnemy();
+    renderArmy();
+    renderSkills();
+    renderEvolution();
+    renderAchievements();
+  }
+
+  /* ================= TABS ================= */
+  document.querySelectorAll(".tab-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
+      document.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("absorbBtn").addEventListener("click", doAbsorb);
+  document.getElementById("slimeWrap").addEventListener("click", doAbsorb);
+  document.getElementById("evolveBtn").addEventListener("click", tryEvolve);
+  document.getElementById("prestigeBtn").addEventListener("click", function(){
+    if(confirm("Reincarnate now? This resets your level, gold, dominion and skills, but grants permanent Origin Shards.")) tryPrestige();
+  });
+
+  /* ================= LOOP ================= */
+  function tick(){
+    var now = Date.now();
+    var dt = Math.min(1, (now - state.lastTick)/1000);
+    state.lastTick = now;
+
+    var dmg = derivedAtk() * dt;
+    state.dungeon.hp -= dmg;
+    if(state.dungeon.hp <= 0) killMonster();
+
+    var gps = armyGps();
+    if(gps>0) addGold(gps*dt);
+
+    renderTopStats();
+    renderTerrariumStats();
+    renderEnemy();
+
+    var cdEl = document.getElementById("absorbCd");
+    var remain = state.absorbReadyAt - now;
+    var total = absorbCooldownMs();
+    var frac = Math.max(0, Math.min(1, remain/total));
+    cdEl.style.transform = "scaleX("+frac+")";
+    document.getElementById("absorbBtn").disabled = frac>0;
+
+    checkAchievements();
+  }
+
+  var lastSave = Date.now();
+  function loop(){
+    tick();
+    var now = Date.now();
+    if(now-lastSave > 4000){ save(); lastSave = now; }
+    requestAnimationFrame(loopThrottle);
+  }
+  var acc = 0, lastFrame = Date.now();
+  function loopThrottle(){
+    var now = Date.now();
+    acc += now-lastFrame; lastFrame = now;
+    if(acc >= 90){ acc = 0; loop(); }
+    else requestAnimationFrame(loopThrottle);
+  }
+
+  /* ================= OFFLINE PROGRESS ================= */
+  function applyOfflineProgress(){
+    var now = Date.now();
+    var elapsed = Math.max(0,(now - (state.lastTick||now))/1000);
+    elapsed = Math.min(elapsed, 8*3600);
+    if(elapsed > 30){
+      var gained = armyGps()*elapsed;
+      if(gained>0){
+        addGold(gained);
+        toast("Welcome back! Dominion earned "+fmt(gained)+"g while away.");
+      }
+    }
+    state.lastTick = now;
+  }
+
+  /* ================= INIT ================= */
+  applyOfflineProgress();
+  renderAll();
+  requestAnimationFrame(loopThrottle);
+  window.addEventListener("beforeunload", save);
+})();
+</script>
