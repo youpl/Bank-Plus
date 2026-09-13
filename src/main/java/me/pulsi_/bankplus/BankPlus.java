@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 public final class BankPlus extends JavaPlugin {
 
-    public static final String actualVersion = "7.2-Beta";
+    public static final String actualVersion = "7.3-Beta";
     private static final String GITHUB_REPO = "youpl/Bank-Plus";
     private static final String GITHUB_RELEASES_URL = "https://github.com/" + GITHUB_REPO + "/releases";
 

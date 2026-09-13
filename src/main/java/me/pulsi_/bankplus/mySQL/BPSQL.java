@@ -12,9 +12,12 @@ import java.sql.SQLException;
 
 public class BPSQL {
 
+    private static final long RECONNECT_COOLDOWN_MILLIS = 10_000;
+
     private final BPSQLMethods sqlMethods;
     private String username, password, url;
     private Connection connection;
+    private long lastReconnectAttempt = 0;
 
     public BPSQL() {
         sqlMethods = new BPSQLMethods(this);
@@ -71,23 +74,60 @@ public class BPSQL {
            );
     }
 
+    /**
+     * Whether bankplus currently has a usable database connection.
+     * <p>
+     * If the connection was silently dropped (MySQL restart, idle timeout, network blip), this
+     * transparently attempts to reconnect, at most once every {@value #RECONNECT_COOLDOWN_MILLIS}ms
+     * to avoid hammering the database with reconnection attempts on every query.
+     */
     public boolean isConnected() {
-        return ConfigValues.isSqlEnabled() && connection != null;
+        if (!ConfigValues.isSqlEnabled()) return false;
+        if (hasLiveConnection()) return true;
+        return attemptReconnect();
+    }
+
+    private boolean hasLiveConnection() {
+        if (connection == null) return false;
+        try {
+            return connection.isValid(2);
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    private boolean attemptReconnect() {
+        long now = System.currentTimeMillis();
+        if (now - lastReconnectAttempt < RECONNECT_COOLDOWN_MILLIS) return false;
+        lastReconnectAttempt = now;
+
+        if (connection != null) {
+            try {
+                connection.close();
+            } catch (SQLException ignored) {
+            }
+        }
+        return openConnection("Database connection was lost, reconnected successfully!");
     }
 
     public void connect() {
-        if (isConnected()) return;
+        if (hasLiveConnection()) return;
+        openConnection("Database successfully connected!");
+    }
+
+    private boolean openConnection(String successLog) {
         try {
             connection = DriverManager.getConnection(url, username, password);
-            sqlMethods.connectToDatabase();
-            BPLogger.info("Database successfully connected!");
+            BPLogger.info(successLog);
+            return true;
         } catch (SQLException e) {
             BPLogger.warn(e, "Could not connect bankplus to it's database!");
+            return false;
         }
     }
 
     public void disconnect() {
-        if (!isConnected()) return;
+        if (!hasLiveConnection()) return;
         try {
             connection.close();
             connection = null;

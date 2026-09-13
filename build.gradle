@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'me.pulsi_'
-version = '7.2-Beta'
+version = '7.3-Beta'
 
 repositories {
     mavenCentral()

@@ -2,7 +2,6 @@ package me.pulsi_.bankplus.mySQL;
 
 import me.pulsi_.bankplus.utils.BPLogger;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,7 +11,6 @@ import java.util.List;
 public class BPSQLMethods {
 
     private final BPSQL sql;
-    private Connection connection;
 
     public BPSQLMethods(BPSQL sql) {
         this.sql = sql;
@@ -33,7 +31,7 @@ public class BPSQLMethods {
         }
 
         try {
-            connection.prepareStatement("CREATE TABLE IF NOT EXISTS " + tableName + " (" + argsString + ")").executeUpdate();
+            sql.getConnection().prepareStatement("CREATE TABLE IF NOT EXISTS " + tableName + " (" + argsString + ")").executeUpdate();
         } catch (SQLException e) {
             BPLogger.error(e, "Could not create the table \"" + tableName + "\"!");
         }
@@ -47,7 +45,7 @@ public class BPSQLMethods {
         if (!isConnected()) return;
 
         try {
-            connection.prepareStatement("DROP TABLE " + tableName).executeUpdate();
+            sql.getConnection().prepareStatement("DROP TABLE " + tableName).executeUpdate();
         } catch (SQLException e) {
             BPLogger.error(e, "Could not delete the table \"" + tableName + "\"!");
         }
@@ -68,7 +66,7 @@ public class BPSQLMethods {
             for (int i = 1; i < values.length; i++) valuesString.append(",?");
 
         try {
-            PreparedStatement statement = connection.prepareStatement("INSERT INTO " + tableName + " VALUES (" + valuesString + ")");
+            PreparedStatement statement = sql.getConnection().prepareStatement("INSERT INTO " + tableName + " VALUES (" + valuesString + ")");
             for (int i = 1; i <= values.length; i++)
                 statement.setString(i, values[i - 1]);
 
@@ -111,7 +109,7 @@ public class BPSQLMethods {
         String check = whereColumn != null ? " WHERE " + whereColumn + "=?" : "";
 
         try {
-            PreparedStatement statement = connection.prepareStatement("UPDATE " + tableName + " SET " + setClause + check);
+            PreparedStatement statement = sql.getConnection().prepareStatement("UPDATE " + tableName + " SET " + setClause + check);
 
             int index = 1;
             for (Column column : columns) statement.setString(index++, column.value);
@@ -150,7 +148,7 @@ public class BPSQLMethods {
         String check = whereColumn != null ? " WHERE " + whereColumn + "=?" : "";
 
         try {
-            PreparedStatement statement = connection.prepareStatement("SELECT " + columnName + " FROM " + tableName + check);
+            PreparedStatement statement = sql.getConnection().prepareStatement("SELECT " + columnName + " FROM " + tableName + check);
             if (whereColumn != null) statement.setString(1, whereValue);
 
             ResultSet set = statement.executeQuery();
@@ -172,7 +170,7 @@ public class BPSQLMethods {
         if (!isConnected()) return;
 
         try {
-            PreparedStatement statement = connection.prepareStatement("DELETE FROM " + tableName + " WHERE " + whereColumn + "=?");
+            PreparedStatement statement = sql.getConnection().prepareStatement("DELETE FROM " + tableName + " WHERE " + whereColumn + "=?");
             statement.setString(1, whereValue);
             statement.executeUpdate();
         } catch (SQLException e) {
@@ -180,18 +178,7 @@ public class BPSQLMethods {
         }
     }
 
-    /**
-     * Assign the database connection when the database has been connected successfully.
-     */
-    public void connectToDatabase() {
-        connection = sql.getConnection();
-    }
-
     private boolean isConnected() {
-        if (connection == null) {
-            BPLogger.warn("Could not process database request because bankplus isn't connected to the database yet!");
-            return false;
-        }
-        return true;
+        return sql.isConnected();
     }
 }
